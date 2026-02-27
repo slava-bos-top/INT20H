@@ -3,21 +3,18 @@ import * as WebBrowser from 'expo-web-browser';
 import React from 'react';
 import { Platform } from 'react-native';
 
-export function ExternalLink(
-  props: Omit<React.ComponentProps<typeof Link>, 'href'> & { href: string }
-) {
+export function ExternalLink({ href, ...props }: React.ComponentProps<typeof Link> & { href: string }) {
   return (
     <Link
       target="_blank"
       {...props}
-      // @ts-expect-error: External URLs are not typed.
-      href={props.href}
+      href={href as any} // Використовуємо 'as any', щоб обійти сувору перевірку маршрутів expo-router
       onPress={(e) => {
         if (Platform.OS !== 'web') {
-          // Prevent the default behavior of linking to the default browser on native.
+          // Запобігаємо переходу за замовчуванням у нативному середовищі
           e.preventDefault();
-          // Open the link in an in-app browser.
-          WebBrowser.openBrowserAsync(props.href as string);
+          // Відкриваємо посилання у вбудованому браузері
+          WebBrowser.openBrowserAsync(href);
         }
       }}
     />
